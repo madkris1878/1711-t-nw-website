@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1711 T NW — Dupont Circle, Washington DC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: #F5F0E4; font-family: 'Jost', sans-serif; -webkit-font-smoothing: antialiased; }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<!-- Hidden form so Netlify detects it at deploy time -->
+<form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="text" name="firstName" />
+  <input type="text" name="lastName" />
+  <input type="email" name="email" />
+  <input type="tel" name="phone" />
+  <input type="text" name="unit" />
+  <input type="date" name="moveIn" />
+  <input type="number" name="occupants" />
+  <input type="text" name="budget" />
+  <input type="text" name="pets" />
+  <textarea name="message"></textarea>
+</form>
+
+<!-- Shared context — must be first -->
+<script type="text/babel">
+const MobileCtx = React.createContext(false);
+</script>
+
+<!-- Header -->
+<script type="text/babel">
+const Header = ({ currentSection, onNav }) => {
+  const isMobile = React.useContext(MobileCtx);
+  const [scrolled, setScrolled] = React.useState(false);
+  const [menuOpen, setMenuOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const handler = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', handler);
+    return () => window.removeEventListener('scroll', handler);
+  }, []);
+
+  React.useEffect(() => {
+    if (menuOpen) {
+      const close = () => setMenuOpen(false);
+      window.addEventListener('scroll', close, { once: true, passive: true });
+      return () => window.removeEventListener('scroll', close);
+    }
+  }, [menuOpen]);
+
+  const links = ['Units', 'Building', 'Gallery', 'Neighborhood'];
+  const bg = scrolled ? 'rgba(253,250,245,0.96)' : 'transparent';
+  const blur = scrolled ? 'blur(8px)' : 'none';
+  const border = scrolled ? '1px solid rgba(30,28,26,0.10)' : '1px solid rgba(253,250,245,0.15)';
+  const logoColor = scrolled ? '#1E1C1A' : '#FDFAF5';
+  const barColor = scrolled ? '#1E1C1A' : '#FDFAF5';
+
+  return (
+    <header style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100 }}>
+      {/* Main bar */}
+      <div style={{
+        background: bg, backdropFilter: blur, borderBottom: border,
+        transition: 'all 350ms ease',
+        padding: isMobile ? '0 20px' : '0 48px',
+        height: isMobile ? 60 : 68,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      }}>
+        {/* Wordmark */}
+        <div onClick={() => { onNav('hero'); setMenuOpen(false); }}
+          style={{ cursor: 'pointer', display: 'flex', alignItems: 'baseline', gap: 10, whiteSpace: 'nowrap', flexShrink: 0 }}>
+          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 17 : 20, fontWeight: 500, letterSpacing: '-0.01em', color: logoColor, transition: 'color 350ms ease' }}>1711 T NW</span>
+          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: '#C8102E', letterSpacing: '0.08em' }}>★ ★ ★</span>
+        </div>
+
+        {/* Desktop nav */}
+        {!isMobile && (
+          <nav style={{ display: 'flex', gap: 36, alignItems: 'center' }}>
+            {links.map(link => (
+              <a key={link} href="#" onClick={e => { e.preventDefault(); onNav(link.toLowerCase()); }}
+                style={{
+                  fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500,
+                  letterSpacing: '0.10em', textTransform: 'uppercase', textDecoration: 'none',
+                  color: currentSection === link.toLowerCase() ? '#C8102E' : scrolled ? 'rgba(30,28,26,0.75)' : 'rgba(253,250,245,0.80)',
+                  transition: 'color 200ms ease',
+                }}>{link}</a>
+            ))}
+            <button onClick={() => onNav('contact')} style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '9px 22px', background: '#1B2A4A', color: '#FDFAF5', border: 'none', borderRadius: 2, cursor: 'pointer' }}>Inquire</button>
+            <a href="https://1711tstnw.managebuilding.com/Resident/portal/login" target="_blank" rel="noopener noreferrer"
+              style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', textDecoration: 'none', padding: '9px 22px', background: '#1B2A4A', color: '#FDFAF5', borderRadius: 2, display: 'inline-block' }}
+            >Sign In</a>
+          </nav>
+        )}
+
+        {/* Mobile: Inquire + Hamburger */}
+        {isMobile && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <button onClick={() => onNav('contact')} style={{ fontFamily: "'Jost', sans-serif", fontSize: 11, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '8px 16px', background: '#1B2A4A', color: '#FDFAF5', border: 'none', borderRadius: 2, cursor: 'pointer' }}>Inquire</button>
+            <button onClick={() => setMenuOpen(m => !m)} aria-label="Menu" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px 2px', display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <span style={{ display: 'block', width: 22, height: 1.5, background: barColor, transition: 'all 300ms ease', transform: menuOpen ? 'rotate(45deg) translate(4.5px, 4.5px)' : 'none' }} />
+              <span style={{ display: 'block', width: 22, height: 1.5, background: barColor, transition: 'opacity 300ms ease', opacity: menuOpen ? 0 : 1 }} />
+              <span style={{ display: 'block', width: 22, height: 1.5, background: barColor, transition: 'all 300ms ease', transform: menuOpen ? 'rotate(-45deg) translate(4.5px, -4.5px)' : 'none' }} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Mobile dropdown */}
+      {isMobile && menuOpen && (
+        <div style={{ background: 'rgba(253,250,245,0.97)', backdropFilter: 'blur(8px)', borderBottom: '1px solid rgba(30,28,26,0.10)' }}>
+          {links.map((link, i) => (
+            <a key={link} href="#"
+              onClick={e => { e.preventDefault(); onNav(link.toLowerCase()); setMenuOpen(false); }}
+              style={{
+                display: 'block', padding: '16px 20px',
+                fontFamily: "'Jost', sans-serif", fontSize: 13, fontWeight: 500,
+                letterSpacing: '0.12em', textTransform: 'uppercase', textDecoration: 'none',
+                color: currentSection === link.toLowerCase() ? '#C8102E' : 'rgba(30,28,26,0.85)',
+                borderBottom: i < links.length - 1 ? '1px solid rgba(30,28,26,0.07)' : 'none',
+              }}>{link}</a>
+          ))}
+        </div>
+      )}
+    </header>
+  );
+};
+</script>
+
+<!-- Hero -->
+<script type="text/babel">
+const Hero = ({ onNav }) => {
+  const isMobile = React.useContext(MobileCtx);
+  return (
+    <section id="hero" style={{
+      minHeight: '100vh', background: '#1B2A4A',
+      display: 'flex', flexDirection: 'column', justifyContent: 'center',
+      padding: 0, position: 'relative', overflow: 'hidden', isolation: 'isolate',
+    }}>
+      <div style={{ position: 'absolute', inset: 0, zIndex: -2, backgroundImage: 'url("assets/building-exterior.png")', backgroundSize: 'cover', backgroundPosition: 'center 30%' }} />
+      <div style={{ position: 'absolute', inset: 0, zIndex: -1, background: 'linear-gradient(to bottom, rgba(27,42,74,0.72) 0%, rgba(27,42,74,0.88) 100%)' }} />
+
+      {/* Address label */}
+      <div style={{
+        position: 'absolute', top: isMobile ? 72 : 88, left: isMobile ? 20 : 48,
+        fontFamily: "'IBM Plex Mono', monospace",
+        fontSize: isMobile ? 9 : 11, color: 'rgba(253,250,245,0.55)',
+        letterSpacing: '0.10em', textTransform: 'uppercase', zIndex: 1,
+      }}>1711 T Street NW · Washington, DC 20009</div>
+
+      {/* Stars — top right */}
+      {!isMobile && (
+        <div style={{ position: 'absolute', top: 88, right: 48, display: 'flex', gap: 12 }}>
+          {[0,1,2].map(i => (
+            <svg key={i} width="14" height="14" viewBox="0 0 24 24">
+              <polygon points="12,2 14.9,9.2 22.6,9.2 16.8,14 19,21.2 12,17 5,21.2 7.2,14 1.4,9.2 9.1,9.2" fill="#C8102E"/>
+            </svg>
+          ))}
+        </div>
+      )}
+
+      {/* Centered content */}
+      <div style={{
+        position: 'absolute', inset: 0, zIndex: 1,
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+        textAlign: 'center', padding: isMobile ? '0 24px' : '0 48px',
+      }}>
+        <div style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 10 : 11, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(253,250,245,0.45)', marginBottom: isMobile ? 24 : 32, whiteSpace: 'nowrap' }}>Est. 1952 · Dupont Circle · DC</div>
+
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 'clamp(52px, 16vw, 90px)' : 'clamp(56px, 9vw, 130px)', fontWeight: 500, lineHeight: 0.95, letterSpacing: '-0.03em', color: '#FDFAF5', margin: 0, whiteSpace: 'nowrap' }}>
+          1711 T<span style={{ fontWeight: 300, color: 'rgba(253,250,245,0.38)', marginLeft: '0.18em', fontSize: '0.55em', letterSpacing: '-0.01em', verticalAlign: 'baseline' }}>NW</span>
+        </h1>
+
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center', margin: isMobile ? '24px 0' : '36px 0' }}>
+          <div style={{ width: isMobile ? 40 : 60, height: 1, background: 'rgba(253,250,245,0.15)' }} />
+          {[0,1,2].map(i => <svg key={i} width="10" height="10" viewBox="0 0 24 24"><polygon points="12,2 14.9,9.2 22.6,9.2 16.8,14 19,21.2 12,17 5,21.2 7.2,14 1.4,9.2 9.1,9.2" fill="#C8102E"/></svg>)}
+          <div style={{ width: isMobile ? 40 : 60, height: 1, background: 'rgba(253,250,245,0.15)' }} />
+        </div>
+
+        <p style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 15 : 'clamp(15px, 1.4vw, 19px)', fontWeight: 300, lineHeight: 1.7, color: 'rgba(253,250,245,0.55)', maxWidth: 480, margin: isMobile ? '0 0 32px' : '0 0 40px' }}>
+          Eleven homes in the heart of Washington's most storied neighborhood. Built to last, maintained with care.
+        </p>
+
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 12 : 16, width: isMobile ? '100%' : 'auto', maxWidth: isMobile ? 320 : 'none' }}>
+          <button onClick={() => onNav('units')} style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '14px 32px', background: '#C9A453', color: '#1E1C1A', border: 'none', borderRadius: 2, cursor: 'pointer' }}>View Available Units</button>
+          <button onClick={() => onNav('building')} style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '14px 32px', background: 'transparent', color: 'rgba(253,250,245,0.8)', border: '1px solid rgba(253,250,245,0.25)', borderRadius: 2, cursor: 'pointer' }}>About the Building</button>
+        </div>
+      </div>
+
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 4, background: '#C8102E' }} />
+    </section>
+  );
+};
+</script>
+
+<!-- Units -->
+<script type="text/babel">
+const UNITS = [
+  { id: '1',  label: 'One Bedroom', floor: 'Ground', sqft: 600, rent: null, available: null,  avail: false },
+  { id: '2',  label: 'Two Bedroom', floor: 'Ground', sqft: 850, rent: null, available: null, avail: false },
+  { id: '3',  label: 'One Bedroom', floor: 'Ground', sqft: 600, rent: null, available: null,  avail: false },
+  { id: '4',  label: 'One Bedroom', floor: '1st',    sqft: 650, rent: null, available: null,  avail: false },
+  { id: '5',  label: 'One Bedroom', floor: '1st',    sqft: 650, rent: null, available: null,  avail: false },
+  { id: '6',  label: 'One Bedroom', floor: '1st',    sqft: 600, rent: null, available: null,  avail: false },
+  { id: '7',  label: 'One Bedroom', floor: '1st',    sqft: 600, rent: null, available: null,  avail: false },
+  { id: '8',  label: 'One Bedroom', floor: '2nd',    sqft: 650, rent: null, available: null,  avail: false },
+  { id: '9',  label: 'One Bedroom', floor: '2nd',    sqft: 650, rent: null, available: null,  avail: false },
+  { id: '10', label: 'One Bedroom', floor: '2nd',    sqft: 600, rent: null, available: null,  avail: false },
+  { id: '11', label: 'One Bedroom', floor: '2nd',    sqft: 600, rent: null, available: null,  avail: false },
+];
+
+const UNIT2_PHOTOS = [
+  { src: 'assets/unit2/living3.jpg', caption: 'Living Room' },
+  { src: 'assets/unit2/living.jpg',  caption: 'Living Room' },
+  { src: 'assets/unit2/living2.jpg', caption: 'Living Room' },
+  { src: 'assets/unit2/bedroom.jpg', caption: 'Bedroom' },
+  { src: 'assets/unit2/bedroom1.jpg',caption: 'Bedroom' },
+  { src: 'assets/unit2/bedroom2.jpg',caption: 'Bedroom' },
+];
+
+const UnitGallery = ({ height }) => {
+  const [idx, setIdx] = React.useState(0);
+  const prev = e => { e.stopPropagation(); setIdx(i => (i - 1 + UNIT2_PHOTOS.length) % UNIT2_PHOTOS.length); };
+  const next = e => { e.stopPropagation(); setIdx(i => (i + 1) % UNIT2_PHOTOS.length); };
+  return (
+    <div style={{ position: 'relative', height: height || 220, overflow: 'hidden', background: '#EDE7D6' }}>
+      <img src={UNIT2_PHOTOS[idx].src} alt={UNIT2_PHOTOS[idx].caption} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'opacity 300ms ease' }} />
+      <button onClick={prev} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', background: 'rgba(30,28,26,0.45)', border: 'none', borderRadius: 1, color: '#FDFAF5', width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>‹</button>
+      <button onClick={next} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'rgba(30,28,26,0.45)', border: 'none', borderRadius: 1, color: '#FDFAF5', width: 36, height: 36, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>›</button>
+      <div style={{ position: 'absolute', bottom: 12, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 5 }}>
+        {UNIT2_PHOTOS.map((_, i) => (
+          <div key={i} onClick={e => { e.stopPropagation(); setIdx(i); }} style={{ width: i === idx ? 18 : 6, height: 6, borderRadius: 3, background: i === idx ? '#FDFAF5' : 'rgba(253,250,245,0.45)', cursor: 'pointer', transition: 'all 200ms ease' }} />
+        ))}
+      </div>
+      <div style={{ position: 'absolute', top: 12, left: 12, fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'rgba(253,250,245,0.9)', letterSpacing: '0.08em', background: 'rgba(30,28,26,0.45)', padding: '4px 8px', borderRadius: 1 }}>{UNIT2_PHOTOS[idx].caption.toUpperCase()} · {idx + 1}/{UNIT2_PHOTOS.length}</div>
+    </div>
+  );
+};
+
+const FloorIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9C8B79" strokeWidth="1.5" strokeLinecap="round">
+    <rect x="3" y="10" width="18" height="11" rx="1"/><path d="M7 10V7a5 5 0 0110 0v3"/>
+  </svg>
+);
+
+const UnitCard = ({ unit, onInquire }) => {
+  const isMobile = React.useContext(MobileCtx);
+
+  // Desktop: wide horizontal featured card
+  if (!isMobile && unit.avail) {
+    return (
+      <div style={{ background: '#FDFAF5', border: '1px solid rgba(30,28,26,0.08)', borderRadius: 2, boxShadow: '0 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden', display: 'flex', transition: 'box-shadow 200ms, transform 200ms' }}
+        onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 8px 32px rgba(0,0,0,0.12)'; e.currentTarget.style.transform = 'translateY(-3px)'; }}
+        onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.08)'; e.currentTarget.style.transform = 'translateY(0)'; }}
+      >
+        {/* Left: photo gallery */}
+        <div style={{ flex: '0 0 58%' }}>
+          {unit.id === '2' ? <UnitGallery height={420} /> : (
+            <div style={{ height: 420, background: '#EDE7D6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <FloorIcon />
+            </div>
+          )}
+        </div>
+        {/* Right: details */}
+        <div style={{ flex: 1, padding: '40px 44px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: '#C8102E', letterSpacing: '0.10em', marginBottom: 12 }}>UNIT {unit.id} · {unit.floor.toUpperCase()} FLOOR</div>
+          <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 34, fontWeight: 500, color: '#1E1C1A', lineHeight: 1.1, marginBottom: 8 }}>{unit.label}</div>
+          <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 15, fontWeight: 300, color: '#9C8B79', marginBottom: 28 }}>{unit.sqft.toLocaleString()} sq ft</div>
+
+          <div style={{ borderTop: '1px solid rgba(30,28,26,0.08)', paddingTop: 24, marginBottom: 24 }}>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 28, fontWeight: 500, color: '#1E1C1A', marginBottom: 6 }}>
+              ${unit.rent.toLocaleString()}<span style={{ fontSize: 14, fontWeight: 400, color: '#9C8B79' }}>/mo</span>
+            </div>
+            <div style={{ display: 'inline-block', fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.10em', textTransform: 'uppercase', padding: '5px 12px', borderRadius: 1, background: '#EBF2E3', color: '#6B7B4A', marginBottom: 16 }}>Available Now</div>
+            <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, fontWeight: 300, color: '#9C8B79', lineHeight: 1.65 }}>
+              Tenant pays electricity.<br />Water, gas, sewer &amp; trash included.
+            </div>
+          </div>
+
+          <button onClick={() => unit.inquireUrl ? window.open(unit.inquireUrl, '_blank') : onInquire(unit)}
+            style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.10em', textTransform: 'uppercase', padding: '14px 0', background: '#1B2A4A', color: '#FDFAF5', border: 'none', borderRadius: 2, cursor: 'pointer' }}>
+            Inquire About This Unit
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Mobile: vertical card
+  return (
+    <div style={{ background: '#FDFAF5', border: '1px solid rgba(30,28,26,0.08)', borderRadius: 2, boxShadow: '0 1px 3px rgba(0,0,0,0.07)', overflow: 'hidden', transition: 'box-shadow 200ms, transform 200ms' }}>
+      {unit.id === '2' ? <UnitGallery height={220} /> : (
+        <div style={{ height: 140, background: '#EDE7D6', display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: '1px solid rgba(30,28,26,0.06)' }}>
+          <div style={{ textAlign: 'center' }}><FloorIcon /><div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: '#C4B8AB', marginTop: 6, letterSpacing: '0.06em' }}>UNIT {unit.id}</div></div>
+        </div>
+      )}
+      <div style={{ padding: '16px 18px 18px' }}>
+        <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: '#C8102E', letterSpacing: '0.08em', marginBottom: 4 }}>UNIT {unit.id} · {unit.floor.toUpperCase()} FLOOR</div>
+        <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 19, fontWeight: 500, color: '#1E1C1A', marginBottom: 4 }}>{unit.label}</div>
+        <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, fontWeight: 300, color: '#9C8B79' }}>{unit.sqft.toLocaleString()} sq ft</div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
+          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 15, fontWeight: 500, color: '#1E1C1A' }}>{unit.rent ? <>${unit.rent.toLocaleString()}<span style={{ fontSize: 11, fontWeight: 400, color: '#9C8B79' }}>/mo</span></> : <span style={{ fontSize: 12, color: '#C4B8AB' }}>—</span>}</div>
+          <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '4px 10px', borderRadius: 1, background: unit.avail ? '#EBF2E3' : 'rgba(30,28,26,0.06)', color: unit.avail ? '#6B7B4A' : '#9C8B79' }}>{unit.avail ? `Avail. ${unit.available}` : 'Leased'}</div>
+        </div>
+        {unit.avail && <div style={{ marginTop: 10, fontSize: 11, fontWeight: 300, fontFamily: "'Jost', sans-serif", color: '#9C8B79', lineHeight: 1.5 }}>Tenant pays electricity.<br/>Water, gas, sewer &amp; trash included.</div>}
+        {unit.avail && <button onClick={() => unit.inquireUrl ? window.open(unit.inquireUrl, '_blank') : onInquire(unit)} style={{ marginTop: 14, width: '100%', fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '10px 0', background: '#1B2A4A', color: '#FDFAF5', border: 'none', borderRadius: 2, cursor: 'pointer' }}>Inquire About This Unit</button>}
+      </div>
+    </div>
+  );
+};
+
+const Units = ({ onInquire }) => {
+  const isMobile = React.useContext(MobileCtx);
+  return (
+    <section id="units" style={{ background: '#F5F0E4', padding: isMobile ? '72px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ marginBottom: 48 }}>
+          <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 11, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9C8B79', marginBottom: 10 }}>The Homes</div>
+          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 32 : 40, fontWeight: 500, color: '#1E1C1A', letterSpacing: '-0.02em', lineHeight: 1.15 }}>Ten one-bedrooms.<br /><em style={{ fontWeight: 400 }}>One two-bedroom.</em></h2>
+          <div style={{ width: 48, height: 3, background: '#C8102E', marginTop: 16 }} />
+        </div>
+        {UNITS.some(u => u.avail) ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {UNITS.filter(u => u.avail).map(u => <UnitCard key={u.id} unit={u} onInquire={onInquire} />)}
+          </div>
+        ) : (
+          <div style={{ background: '#FDFAF5', border: '1px solid rgba(30,28,26,0.08)', borderRadius: 2, padding: isMobile ? '40px 28px' : '56px 64px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+            <div style={{ color: '#C8102E', fontSize: 22, marginBottom: 20, letterSpacing: '0.12em' }}>★ ★ ★</div>
+            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 24 : 30, fontWeight: 500, color: '#1E1C1A', lineHeight: 1.2, marginBottom: 16 }}>
+              All units are currently leased.
+            </div>
+            <p style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 15 : 16, fontWeight: 300, lineHeight: 1.75, color: 'rgba(30,28,26,0.65)', maxWidth: 480, margin: '0 0 32px' }}>
+              We don't have anything available right now, but units do turn over. Fill out the inquiry form below and we'll reach out as soon as something opens up.
+            </p>
+            <button onClick={() => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' })} style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '13px 32px', background: '#1B2A4A', color: '#FDFAF5', border: 'none', borderRadius: 2, cursor: 'pointer' }}>Stay in Touch</button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+</script>
+
+<!-- Building -->
+<script type="text/babel">
+const FEATURES = [
+  { label: 'Hardwood Floors Throughout', body: 'Refinished hardwood flooring throughout — warm, solid, and built to outlast the trends.' },
+  { label: 'Solid Masonry Construction', body: 'Federal-style masonry from the 1950s, fully updated over the decades. Solid walls mean genuine quiet — no hollow drywall, no street noise.' },
+  { label: 'Communal Laundry', body: 'Two washers and two dryers in the laundry room, maintained and serviced regularly. Convenient for all eleven homes.' },
+  { label: 'Bicycle Rack', body: 'A shared bicycle rack in the back of the building — secure, accessible, and steps from the T Street entrance.' },
+  { label: 'Fully Updated Systems', body: 'Electrical, plumbing, and HVAC have all been updated over the years. The bones are 1950s; everything behind the walls is current.' },
+  { label: 'Responsive Management', body: 'Owner-managed, fast responses. Not a management company.' },
+];
+
+const Building = () => {
+  const isMobile = React.useContext(MobileCtx);
+  return (
+    <section id="building" style={{ background: '#FDFAF5', padding: isMobile ? '72px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 48 : 80, alignItems: 'start' }}>
+        <div>
+          <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 11, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9C8B79', marginBottom: 10 }}>The Building</div>
+          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 32 : 40, fontWeight: 500, color: '#1E1C1A', lineHeight: 1.15, letterSpacing: '-0.02em' }}>Federal-style masonry.<br /><em style={{ fontWeight: 400 }}>Fully updated within.</em></h2>
+          <div style={{ width: 48, height: 3, background: '#C8102E', margin: '16px 0 28px' }} />
+          <p style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 16 : 17, fontWeight: 300, lineHeight: 1.75, color: 'rgba(30,28,26,0.75)', marginBottom: 20 }}>
+            1711 T Street is a federal-style masonry building from the 1950s — the kind Dupont Circle was built on. Ten one-bedrooms and one two-bedroom, arranged across three floors.
+          </p>
+          <p style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 16 : 17, fontWeight: 300, lineHeight: 1.75, color: 'rgba(30,28,26,0.75)' }}>
+            The building has been steadily updated over the decades — electrical, plumbing, HVAC — while preserving what made it worth keeping. Owner-managed.
+          </p>
+          <div style={{ display: 'flex', gap: 0, marginTop: 40, borderTop: '1px solid rgba(30,28,26,0.10)', paddingTop: 32 }}>
+            {[{ num: '11', label: 'Units' }, { num: '1950', suffix: 's', label: 'Built' }, { num: '3', label: 'Floors' }].map((s, i) => (
+              <div key={i} style={{ flex: 1, paddingRight: 24, borderRight: i < 2 ? '1px solid rgba(30,28,26,0.10)' : 'none', paddingLeft: i > 0 ? 24 : 0 }}>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 32 : 40, fontWeight: 500, color: '#1E1C1A', lineHeight: 1 }}>{s.num}{s.suffix && React.createElement('span', { style: { fontSize: '0.55em' } }, s.suffix)}</div>
+                <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#9C8B79', marginTop: 6 }}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+          {FEATURES.map((f, i) => (
+            <div key={i} style={{ padding: '20px 0', borderBottom: '1px solid rgba(30,28,26,0.08)', display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+              <svg style={{ marginTop: 3, flexShrink: 0 }} width="12" height="12" viewBox="0 0 24 24"><polygon points="12,2 14.9,9.2 22.6,9.2 16.8,14 19,21.2 12,17 5,21.2 7.2,14 1.4,9.2 9.1,9.2" fill="#C8102E"/></svg>
+              <div>
+                <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 14, fontWeight: 600, color: '#1E1C1A', marginBottom: 4, letterSpacing: '0.02em' }}>{f.label}</div>
+                <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 14, fontWeight: 300, lineHeight: 1.65, color: 'rgba(30,28,26,0.65)' }}>{f.body}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+</script>
+
+<!-- Neighborhood -->
+<script type="text/babel">
+const NEARBY = [
+  { distance: '2 min', label: 'Dupont Circle Metro', sub: 'Red Line' },
+  { distance: '4 min', label: 'Dupont Circle Park', sub: 'The Circle' },
+  { distance: '6 min', label: 'Kramerbooks', sub: 'Bookstore & café' },
+  { distance: '8 min', label: 'Whole Foods', sub: 'P Street' },
+  { distance: '10 min', label: 'Phillips Collection', sub: 'Museum' },
+  { distance: '12 min', label: 'Embassy Row', sub: 'Massachusetts Ave' },
+];
+
+const Neighborhood = () => {
+  const isMobile = React.useContext(MobileCtx);
+  return (
+    <section id="neighborhood" style={{ background: '#1B2A4A', padding: isMobile ? '72px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ marginBottom: 48 }}>
+          <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 11, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(253,250,245,0.40)', marginBottom: 10 }}>The Neighborhood</div>
+          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 32 : 40, fontWeight: 500, color: '#FDFAF5', lineHeight: 1.15, letterSpacing: '-0.02em' }}>Dupont Circle,<br /><em style={{ color: 'rgba(253,250,245,0.45)' }}>Washington DC</em></h2>
+          <div style={{ width: 48, height: 3, background: '#C8102E', marginTop: 16 }} />
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 48 : 60, alignItems: 'start' }}>
+          <div>
+            <p style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 16 : 17, fontWeight: 300, lineHeight: 1.75, color: 'rgba(253,250,245,0.65)', marginBottom: 20 }}>
+              Dupont Circle is one of DC's most walkable, livable neighborhoods. Embassies, independent bookstores, farmers markets, and some of the city's best restaurants are all within easy reach.
+            </p>
+            <p style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 16 : 17, fontWeight: 300, lineHeight: 1.75, color: 'rgba(253,250,245,0.65)' }}>
+              The Red Line metro is two minutes on foot. Reagan National and Union Station are both under twenty minutes away.
+            </p>
+            <div style={{ marginTop: 40 }}>
+              {[{ label: 'Walk Score', val: 98 }, { label: 'Transit Score', val: 90 }, { label: 'Bike Score', val: 84 }].map((s, i) => (
+                <div key={i} style={{ marginBottom: 18 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <span style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(253,250,245,0.55)' }}>{s.label}</span>
+                    <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: '#C8102E' }}>{s.val}</span>
+                  </div>
+                  <div style={{ height: 3, background: 'rgba(253,250,245,0.08)', borderRadius: 1, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${s.val}%`, background: '#C8102E', borderRadius: 1, transition: 'width 600ms ease' }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(253,250,245,0.35)', marginBottom: 16 }}>Walking Distance</div>
+            {NEARBY.map((n, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '14px 0', borderBottom: '1px solid rgba(253,250,245,0.06)' }}>
+                <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: '#C8102E', minWidth: 50, letterSpacing: '0.04em' }}>{n.distance}</div>
+                <div>
+                  <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 15, fontWeight: 400, color: '#FDFAF5' }}>{n.label}</div>
+                  <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 300, color: 'rgba(253,250,245,0.40)', marginTop: 1 }}>{n.sub}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+</script>
+
+<!-- Contact -->
+<script type="text/babel">
+const Contact = ({ prefillUnit, onClear }) => {
+  const isMobile = React.useContext(MobileCtx);
+  const [sent, setSent] = React.useState(false);
+  const [form, setForm] = React.useState({
+    firstName: '', lastName: '', email: '', phone: '',
+    unit: prefillUnit || '', moveIn: '', occupants: '', budget: '', pets: '', message: ''
+  });
+
+  React.useEffect(() => {
+    if (prefillUnit) setForm(f => ({ ...f, unit: prefillUnit }));
+  }, [prefillUnit]);
+
+  const set = id => e => setForm(f => ({ ...f, [id]: e.target.value }));
+
+  const fieldStyle = { fontFamily: "'Jost', sans-serif", fontSize: 14, fontWeight: 300, padding: '11px 14px', border: '1px solid rgba(30,28,26,0.18)', borderRadius: 2, background: '#FDFAF5', color: '#1E1C1A', outline: 'none', width: '100%', boxSizing: 'border-box' };
+  const labelStyle = { fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#9C8B79' };
+  const sectionLabelStyle = { fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9C8B79', marginBottom: 12, marginTop: 4 };
+  const onFocus = e => e.target.style.borderColor = '#C8102E';
+  const onBlur = e => e.target.style.borderColor = 'rgba(30,28,26,0.18)';
+
+  const handleSubmit = e => {
+    e.preventDefault();
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ 'form-name': 'contact', ...form }).toString(),
+    }).finally(() => { setSent(true); if (onClear) onClear(); });
+  };
+
+  return (
+    <section id="contact" style={{ background: '#F5F0E4', padding: isMobile ? '72px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 48 : 80, alignItems: 'start' }}>
+        <div>
+          <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 11, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9C8B79', marginBottom: 10 }}>Get In Touch</div>
+          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 32 : 40, fontWeight: 500, color: '#1E1C1A', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
+            Come see it<br /><em style={{ fontWeight: 400 }}>for yourself.</em>
+          </h2>
+          <div style={{ width: 48, height: 3, background: '#C8102E', margin: '16px 0 28px' }} />
+          <p style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 16 : 17, fontWeight: 300, lineHeight: 1.75, color: 'rgba(30,28,26,0.70)', marginBottom: 40 }}>
+            We show units by appointment. Send a note with your timeline and any questions — you'll hear back from a person, not an automated system.
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {[
+              { label: 'Address', value: '1711 T Street NW, Washington DC 20009' },
+              { label: 'Email', value: '1711tmgmt@gmail.com' },
+            ].map(({ label, value }) => (
+              <div key={label} style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
+                <svg style={{ marginTop: 2, flexShrink: 0 }} width="10" height="10" viewBox="0 0 24 24"><polygon points="12,2 14.9,9.2 22.6,9.2 16.8,14 19,21.2 12,17 5,21.2 7.2,14 1.4,9.2 9.1,9.2" fill="#C8102E"/></svg>
+                <div>
+                  <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#9C8B79', marginBottom: 3 }}>{label}</div>
+                  <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, color: '#1E1C1A' }}>{value}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          {sent ? (
+            <div style={{ background: '#FDFAF5', border: '1px solid rgba(30,28,26,0.08)', borderRadius: 2, padding: '48px 40px', textAlign: 'center' }}>
+              <div style={{ color: '#C8102E', fontSize: 28, marginBottom: 16 }}>★</div>
+              <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 500, color: '#1E1C1A', marginBottom: 12 }}>Message received.</div>
+              <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 15, fontWeight: 300, lineHeight: 1.7, color: 'rgba(30,28,26,0.65)' }}>We'll be in touch shortly to schedule a showing.</div>
+              <button onClick={() => setSent(false)} style={{ marginTop: 28, fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '10px 24px', background: 'transparent', border: '1px solid rgba(30,28,26,0.20)', borderRadius: 2, cursor: 'pointer', color: '#1E1C1A' }}>Send Another</button>
+            </div>
+          ) : (
+            <form name="contact" onSubmit={handleSubmit} style={{ background: '#FDFAF5', border: '1px solid rgba(30,28,26,0.08)', borderRadius: 2, padding: isMobile ? '28px 20px' : '40px', display: 'flex', flexDirection: 'column', gap: 18, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+              <input type="hidden" name="form-name" value="contact" />
+
+              {/* Name row */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle}>First Name *</label>
+                  <input required type="text" name="firstName" value={form.firstName} placeholder="Jane" onChange={set('firstName')} style={fieldStyle} onFocus={onFocus} onBlur={onBlur} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle}>Last Name *</label>
+                  <input required type="text" name="lastName" value={form.lastName} placeholder="Smith" onChange={set('lastName')} style={fieldStyle} onFocus={onFocus} onBlur={onBlur} />
+                </div>
+              </div>
+
+              {/* Email + Phone row */}
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle}>Email *</label>
+                  <input required type="email" name="email" value={form.email} placeholder="jane@example.com" onChange={set('email')} style={fieldStyle} onFocus={onFocus} onBlur={onBlur} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle}>Phone</label>
+                  <input type="tel" name="phone" value={form.phone} placeholder="(202) 555-0100" onChange={set('phone')} style={fieldStyle} onFocus={onFocus} onBlur={onBlur} />
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div style={{ borderTop: '1px solid rgba(30,28,26,0.08)', margin: '2px 0' }} />
+              <div style={sectionLabelStyle}>Unit &amp; Timeline</div>
+
+              {/* Unit + Move-in row */}
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle}>Unit Interest</label>
+                  <select name="unit" value={form.unit} onChange={set('unit')} style={{ ...fieldStyle, appearance: 'none', backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239C8B79'/%3E%3C/svg%3E\")", backgroundRepeat: 'no-repeat', backgroundPosition: 'right 14px center', paddingRight: 32 }}>
+                    <option value="">Any / Not sure</option>
+                    <option value="1 Bedroom">1 Bedroom</option>
+                    <option value="2 Bedroom">2 Bedroom</option>
+                  </select>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle}>Desired Move-In</label>
+                  <input type="date" name="moveIn" value={form.moveIn} onChange={set('moveIn')} style={fieldStyle} onFocus={onFocus} onBlur={onBlur} />
+                </div>
+              </div>
+
+              {/* Occupants + Budget row */}
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle}>No. of Occupants</label>
+                  <input type="number" name="occupants" value={form.occupants} placeholder="2" min="1" max="10" onChange={set('occupants')} style={fieldStyle} onFocus={onFocus} onBlur={onBlur} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle}>Monthly Budget</label>
+                  <input type="text" name="budget" value={form.budget} placeholder="e.g. $2,800" onChange={set('budget')} style={fieldStyle} onFocus={onFocus} onBlur={onBlur} />
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div style={{ borderTop: '1px solid rgba(30,28,26,0.08)', margin: '2px 0' }} />
+              <div style={sectionLabelStyle}>Additional Info</div>
+
+              {/* Pets */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label style={labelStyle}>Pets</label>
+                <input type="text" name="pets" value={form.pets} placeholder="e.g. 1 dog, 20 lbs — or none" onChange={set('pets')} style={fieldStyle} onFocus={onFocus} onBlur={onBlur} />
+              </div>
+
+              {/* Message */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label style={labelStyle}>Anything else</label>
+                <textarea name="message" value={form.message} placeholder="Questions, timeline details, anything we should know." rows={3}
+                  onChange={set('message')}
+                  style={{ ...fieldStyle, resize: 'vertical' }}
+                  onFocus={onFocus} onBlur={onBlur}
+                />
+              </div>
+
+              <button type="submit" style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '13px 0', background: '#1B2A4A', color: '#FDFAF5', border: 'none', borderRadius: 2, cursor: 'pointer', marginTop: 4 }}>Send Inquiry</button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+</script>
+
+<!-- Gallery -->
+<script type="text/babel">
+const GALLERY_PHOTOS = [
+  { src: 'assets/unit2/living.jpg',                    label: 'Living Room', tag: 'living' },
+  { src: 'assets/unit2/living2.jpg',                   label: 'Living Room', tag: 'living' },
+  { src: 'assets/unit2/bedroom.jpg',                   label: 'Bedroom',     tag: 'bedroom' },
+  { src: 'assets/Unit 3/Lr from corner.jpg',           label: 'Living Room', tag: 'living' },
+  { src: 'assets/Unit 3/bathroom.jpg',                 label: 'Bathroom',    tag: 'bathroom' },
+  { src: 'assets/Unit 10/jpg/IMG_2359.jpg',            label: 'Living Room', tag: 'living' },
+  { src: 'assets/Unit 10/jpg/IMG_2360.jpg',            label: 'Living Room', tag: 'living' },
+  { src: 'assets/Unit 10/jpg/IMG_2362.jpg',            label: 'Living Room', tag: 'living' },
+  { src: 'assets/Unit 10/jpg/IMG_2364.jpg',            label: 'Kitchen',     tag: 'kitchen' },
+  { src: 'assets/Unit 10/jpg/IMG_2367.jpg',            label: 'Bedroom',     tag: 'bedroom' },
+  { src: 'assets/Unit 10/jpg/IMG_2368.jpg',            label: 'Bedroom',     tag: 'bedroom' },
+  { src: 'assets/Unit 11/2.jpg',                       label: 'Living Room', tag: 'living' },
+  { src: 'assets/Unit 11/3.jpg',                       label: 'Living Room', tag: 'living' },
+  { src: 'assets/Unit 11/6.jpg',                       label: 'Living Room', tag: 'living' },
+  { src: 'assets/Unit 11/8.jpg',                       label: 'Kitchen',     tag: 'kitchen' },
+  { src: 'assets/Unit 11/10.jpg',                      label: 'Kitchen',     tag: 'kitchen' },
+  { src: 'assets/Unit 11/12.jpg',                      label: 'Kitchen',     tag: 'kitchen' },
+  { src: 'assets/Unit 11/18.jpg',                      label: 'Living Room', tag: 'living' },
+];
+
+const Gallery = () => {
+  const isMobile = React.useContext(MobileCtx);
+  const [activeTag, setActiveTag] = React.useState('all');
+  const [lightbox, setLightbox] = React.useState(null); // index into filtered array
+
+  const FILTERS = [
+    { key: 'all',      label: 'All' },
+    { key: 'living',   label: 'Living Room' },
+    { key: 'kitchen',  label: 'Kitchen' },
+    { key: 'bedroom',  label: 'Bedroom' },
+    { key: 'bathroom', label: 'Bathroom' },
+  ];
+
+  const filtered = activeTag === 'all' ? GALLERY_PHOTOS : GALLERY_PHOTOS.filter(p => p.tag === activeTag);
+
+  const closeLightbox = () => setLightbox(null);
+  const prevPhoto = () => setLightbox(i => (i - 1 + filtered.length) % filtered.length);
+  const nextPhoto = () => setLightbox(i => (i + 1) % filtered.length);
+
+  React.useEffect(() => {
+    const onKey = e => {
+      if (lightbox === null) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') prevPhoto();
+      if (e.key === 'ArrowRight') nextPhoto();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox, filtered.length]);
+
+  const labelStyle = { fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase' };
+
+  return (
+    <section id="gallery" style={{ background: '#FDFAF5', padding: isMobile ? '72px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        {/* Header */}
+        <div style={{ marginBottom: 40 }}>
+          <div style={{ ...labelStyle, color: '#9C8B79', marginBottom: 10 }}>The Spaces</div>
+          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: isMobile ? 32 : 40, fontWeight: 500, color: '#1E1C1A', letterSpacing: '-0.02em', lineHeight: 1.15 }}>
+            Inside the<br /><em style={{ fontWeight: 400 }}>building.</em>
+          </h2>
+          <div style={{ width: 48, height: 3, background: '#C8102E', marginTop: 16, marginBottom: 20 }} />
+          <p style={{ fontFamily: "'Jost', sans-serif", fontSize: isMobile ? 15 : 16, fontWeight: 300, lineHeight: 1.75, color: 'rgba(30,28,26,0.65)', maxWidth: 560 }}>
+            Every unit has its own character — flooring, finishes, and layouts vary from home to home. That's part of what makes this building worth living in.
+          </p>
+        </div>
+
+        {/* Filter tabs */}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 36 }}>
+          {FILTERS.map(f => (
+            <button key={f.key} onClick={() => { setActiveTag(f.key); setLightbox(null); }}
+              style={{ ...labelStyle, padding: '8px 18px', borderRadius: 2, cursor: 'pointer', border: '1px solid', transition: 'all 150ms',
+                background: activeTag === f.key ? '#1B2A4A' : 'transparent',
+                color: activeTag === f.key ? '#FDFAF5' : '#9C8B79',
+                borderColor: activeTag === f.key ? '#1B2A4A' : 'rgba(30,28,26,0.18)',
+              }}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Masonry grid via CSS columns */}
+        <div style={{ columns: isMobile ? 2 : 3, columnGap: 12 }}>
+          {filtered.map((photo, i) => (
+            <div key={photo.src} onClick={() => setLightbox(i)}
+              style={{ breakInside: 'avoid', marginBottom: 12, position: 'relative', cursor: 'zoom-in', overflow: 'hidden', borderRadius: 2 }}
+              onMouseEnter={e => { e.currentTarget.querySelector('.overlay').style.opacity = '1'; }}
+              onMouseLeave={e => { e.currentTarget.querySelector('.overlay').style.opacity = '0'; }}>
+              <img src={photo.src} alt={photo.label}
+                style={{ width: '100%', display: 'block', borderRadius: 2 }} />
+              <div className="overlay" style={{ position: 'absolute', inset: 0, background: 'rgba(27,42,74,0.55)', display: 'flex', alignItems: 'flex-end', padding: '14px 16px', opacity: 0, transition: 'opacity 200ms', borderRadius: 2 }}>
+                <span style={{ ...labelStyle, color: '#FDFAF5', letterSpacing: '0.12em' }}>{photo.label}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Lightbox */}
+      {lightbox !== null && (
+        <div onClick={closeLightbox} style={{ position: 'fixed', inset: 0, background: 'rgba(14,20,34,0.96)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {/* Close */}
+          <button onClick={closeLightbox} style={{ position: 'absolute', top: 20, right: 24, background: 'none', border: 'none', color: 'rgba(253,250,245,0.7)', fontSize: 28, cursor: 'pointer', lineHeight: 1 }}>✕</button>
+          {/* Counter */}
+          <div style={{ position: 'absolute', top: 24, left: '50%', transform: 'translateX(-50%)', ...labelStyle, color: 'rgba(253,250,245,0.45)', letterSpacing: '0.14em' }}>{lightbox + 1} / {filtered.length}</div>
+          {/* Prev */}
+          <button onClick={e => { e.stopPropagation(); prevPhoto(); }}
+            style={{ position: 'absolute', left: isMobile ? 8 : 28, background: 'rgba(253,250,245,0.10)', border: 'none', color: '#FDFAF5', fontSize: 22, width: 48, height: 48, borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
+          {/* Image */}
+          <img onClick={e => e.stopPropagation()} src={filtered[lightbox].src} alt={filtered[lightbox].label}
+            style={{ maxHeight: '88vh', maxWidth: isMobile ? '80vw' : '82vw', objectFit: 'contain', borderRadius: 2, boxShadow: '0 8px 48px rgba(0,0,0,0.5)' }} />
+          {/* Next */}
+          <button onClick={e => { e.stopPropagation(); nextPhoto(); }}
+            style={{ position: 'absolute', right: isMobile ? 8 : 28, background: 'rgba(253,250,245,0.10)', border: 'none', color: '#FDFAF5', fontSize: 22, width: 48, height: 48, borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>›</button>
+          {/* Label */}
+          <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', ...labelStyle, color: 'rgba(253,250,245,0.55)', letterSpacing: '0.14em' }}>{filtered[lightbox].label}</div>
+        </div>
+      )}
+    </section>
+  );
+};
+</script>
+
+<!-- Footer -->
+<script type="text/babel">
+const Footer = ({ onNav }) => {
+  const isMobile = React.useContext(MobileCtx);
+  return (
+    <footer style={{ background: '#141F35', padding: isMobile ? '48px 20px 0' : '60px 48px 0', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr', gap: isMobile ? 36 : 48, paddingBottom: 40, borderBottom: '1px solid rgba(253,250,245,0.08)' }}>
+          <div>
+            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 500, color: '#FDFAF5', marginBottom: 6 }}>1711 T NW</div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: '#C8102E', letterSpacing: '0.08em', marginBottom: 20 }}>★ ★ ★</div>
+            <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, fontWeight: 300, lineHeight: 1.7, color: 'rgba(253,250,245,0.40)' }}>1711 T Street NW<br />Washington, DC 20009<br />Dupont Circle</div>
+          </div>
+          {!isMobile && (
+            <div>
+              <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(253,250,245,0.30)', marginBottom: 20 }}>Navigation</div>
+              {['Units', 'Building', 'Gallery', 'Neighborhood', 'Contact'].map(l => (
+                <div key={l} style={{ marginBottom: 12 }}>
+                  <a href="#" onClick={e => { e.preventDefault(); onNav(l.toLowerCase()); }} style={{ fontFamily: "'Jost', sans-serif", fontSize: 14, fontWeight: 300, color: 'rgba(253,250,245,0.55)', textDecoration: 'none', transition: 'color 200ms' }}
+                    onMouseEnter={e => e.target.style.color = '#FDFAF5'}
+                    onMouseLeave={e => e.target.style.color = 'rgba(253,250,245,0.55)'}
+                  >{l}</a>
+                </div>
+              ))}
+            </div>
+          )}
+          <div>
+            <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(253,250,245,0.30)', marginBottom: 20 }}>Contact</div>
+            <div style={{ fontFamily: "'Jost', sans-serif", fontSize: 14, fontWeight: 300, lineHeight: 1.7, color: 'rgba(253,250,245,0.55)', marginBottom: 20 }}>For leasing inquiries,<br />availability, or tours.</div>
+            <a href="mailto:1711tmgmt@gmail.com" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: '#C8102E', textDecoration: 'none', display: 'block' }}>1711tmgmt@gmail.com</a>
+          </div>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '24px 0 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ height: 1, width: 60, background: 'rgba(253,250,245,0.08)' }} />
+            <span style={{ fontFamily: "'Jost', sans-serif", fontSize: 10, fontWeight: 400, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(253,250,245,0.20)' }}>© 2026 1711 T NW LLC · Washington, DC</span>
+            <div style={{ height: 1, width: 60, background: 'rgba(253,250,245,0.08)' }} />
+          </div>
+        </div>
+      </div>
+      <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ height: 5, background: '#C8102E' }} />
+        <div style={{ height: 3, background: '#141F35' }} />
+        <div style={{ height: 5, background: '#C8102E' }} />
+      </div>
+    </footer>
+  );
+};
+</script>
+
+<!-- App -->
+<script type="text/babel">
+const App = () => {
+  const [section, setSection] = React.useState('hero');
+  const [inquireUnit, setInquireUnit] = React.useState(null);
+  const [isMobile, setIsMobile] = React.useState(window.innerWidth < 768);
+
+  React.useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handler);
+    return () => window.removeEventListener('resize', handler);
+  }, []);
+
+  const scrollTo = id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - (isMobile ? 60 : 68);
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+    setSection(id);
+  };
+
+  const handleInquire = unit => {
+    setInquireUnit(`Unit ${unit.id} — ${unit.label}`);
+    scrollTo('contact');
+  };
+
+  React.useEffect(() => {
+    const ids = ['hero', 'units', 'building', 'neighborhood', 'contact'];
+    const handler = () => {
+      const scrollY = window.scrollY + 120;
+      for (let i = ids.length - 1; i >= 0; i--) {
+        const el = document.getElementById(ids[i]);
+        if (el && el.offsetTop <= scrollY) { setSection(ids[i]); break; }
+      }
+    };
+    window.addEventListener('scroll', handler, { passive: true });
+    return () => window.removeEventListener('scroll', handler);
+  }, []);
+
+  return (
+    <MobileCtx.Provider value={isMobile}>
+      <Header currentSection={section} onNav={scrollTo} />
+      <Hero onNav={scrollTo} />
+      <Units onInquire={handleInquire} />
+      <Building />
+      <Gallery />
+      <Neighborhood />
+      <Contact prefillUnit={inquireUnit} onClear={() => setInquireUnit(null)} />
+      <Footer onNav={scrollTo} />
+    </MobileCtx.Provider>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
